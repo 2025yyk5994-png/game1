@@ -1,6 +1,12 @@
 #include "AAATrainingRunGameMode.h"
 
+#include "AAAPlayerCharacter.h"
 #include "AAATargetDummy.h"
+
+AAATrainingRunGameMode::AAATrainingRunGameMode()
+{
+    DefaultPawnClass = AAAPlayerCharacter::StaticClass();
+}
 
 void AAATrainingRunGameMode::StartRun(int32 InTargetCount)
 {

@@ -13,6 +13,8 @@ class AAA_FPS_API AAATrainingRunGameMode : public AGameModeBase
     GENERATED_BODY()
 
 public:
+    AAATrainingRunGameMode();
+
     void StartRun(int32 InTargetCount);
     void RegisterShotFired();
 
