@@ -52,4 +52,8 @@ Create these Blueprint assets:
 
 `BP_Rifle` should inherit from `AAAWeaponRifle`. The current C++ defaults provide a 30-round magazine and 90 reserve rounds. Add first-person mesh, muzzle, animation, sound, and any visual attachment offsets in the editor when those assets are available.
 
-After creating `BP_PlayerCharacter`, update the project or map GameMode in the editor if the Blueprint should be used instead of the C++ `AAAPlayerCharacter` default pawn.
+## GameMode Setup
+
+Set the project or map GameMode to `AAATrainingRunGameMode` in the editor. The C++ constructor currently uses `AAAPlayerCharacter` as the default pawn.
+
+After creating `BP_PlayerCharacter`, optionally set the GameMode Default Pawn Class to `BP_PlayerCharacter` if the Blueprint should be used instead of the C++ `AAAPlayerCharacter` default pawn.

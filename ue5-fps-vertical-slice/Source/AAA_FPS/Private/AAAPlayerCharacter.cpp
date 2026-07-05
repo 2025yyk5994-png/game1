@@ -5,6 +5,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "InputActionValue.h"
 
@@ -26,20 +27,7 @@ void AAAPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
 
-    if (const APlayerController* PlayerController = Cast<APlayerController>(GetController()))
-    {
-        if (ULocalPlayer* LocalPlayer = PlayerController->GetLocalPlayer())
-        {
-            if (UEnhancedInputLocalPlayerSubsystem* InputSubsystem =
-                    ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(LocalPlayer))
-            {
-                if (PlayerInputMappingContext)
-                {
-                    InputSubsystem->AddMappingContext(PlayerInputMappingContext, 0);
-                }
-            }
-        }
-    }
+    AddInputMappingContext();
 
     if (RifleClass && GetWorld())
     {
@@ -66,6 +54,8 @@ void AAAPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 {
     Super::SetupPlayerInputComponent(PlayerInputComponent);
 
+    AddInputMappingContext();
+
     UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent);
     if (!EnhancedInputComponent)
     {
@@ -74,35 +64,64 @@ void AAAPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 
     if (MoveAction)
     {
-        EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AAAPlayerCharacter::Move);
+        EnhancedInputComponent->BindAction(MoveAction.Get(), ETriggerEvent::Triggered, this, &AAAPlayerCharacter::Move);
     }
 
     if (LookAction)
     {
-        EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AAAPlayerCharacter::Look);
+        EnhancedInputComponent->BindAction(LookAction.Get(), ETriggerEvent::Triggered, this, &AAAPlayerCharacter::Look);
     }
 
     if (FireAction)
     {
-        EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Started, this, &AAAPlayerCharacter::FirePressed);
+        EnhancedInputComponent->BindAction(FireAction.Get(), ETriggerEvent::Started, this, &AAAPlayerCharacter::FirePressed);
     }
 
     if (ReloadAction)
     {
-        EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, this, &AAAPlayerCharacter::ReloadPressed);
+        EnhancedInputComponent->BindAction(ReloadAction.Get(), ETriggerEvent::Started, this, &AAAPlayerCharacter::ReloadPressed);
     }
 
     if (AimAction)
     {
-        EnhancedInputComponent->BindAction(AimAction, ETriggerEvent::Started, this, &AAAPlayerCharacter::AimPressed);
-        EnhancedInputComponent->BindAction(AimAction, ETriggerEvent::Completed, this, &AAAPlayerCharacter::AimReleased);
-        EnhancedInputComponent->BindAction(AimAction, ETriggerEvent::Canceled, this, &AAAPlayerCharacter::AimReleased);
+        EnhancedInputComponent->BindAction(AimAction.Get(), ETriggerEvent::Started, this, &AAAPlayerCharacter::AimPressed);
+        EnhancedInputComponent->BindAction(AimAction.Get(), ETriggerEvent::Completed, this, &AAAPlayerCharacter::AimReleased);
+        EnhancedInputComponent->BindAction(AimAction.Get(), ETriggerEvent::Canceled, this, &AAAPlayerCharacter::AimReleased);
     }
 }
 
 AAAWeaponRifle* AAAPlayerCharacter::GetEquippedRifle() const
 {
-    return EquippedRifle;
+    return EquippedRifle.Get();
+}
+
+void AAAPlayerCharacter::AddInputMappingContext()
+{
+    if (!PlayerInputMappingContext)
+    {
+        return;
+    }
+
+    const APlayerController* PlayerController = Cast<APlayerController>(GetController());
+    if (!PlayerController)
+    {
+        return;
+    }
+
+    ULocalPlayer* LocalPlayer = PlayerController->GetLocalPlayer();
+    if (!LocalPlayer)
+    {
+        return;
+    }
+
+    UEnhancedInputLocalPlayerSubsystem* InputSubsystem =
+        ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(LocalPlayer);
+    if (!InputSubsystem)
+    {
+        return;
+    }
+
+    InputSubsystem->AddMappingContext(PlayerInputMappingContext.Get(), 0);
 }
 
 void AAAPlayerCharacter::Move(const FInputActionValue& Value)

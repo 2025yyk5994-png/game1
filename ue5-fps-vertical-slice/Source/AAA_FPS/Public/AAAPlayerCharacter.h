@@ -27,36 +27,37 @@ protected:
     virtual void BeginPlay() override;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Player|Camera")
-    UCameraComponent* FirstPersonCamera;
+    TObjectPtr<UCameraComponent> FirstPersonCamera;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Player|Input")
-    UInputMappingContext* PlayerInputMappingContext;
+    TObjectPtr<UInputMappingContext> PlayerInputMappingContext;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Player|Input")
-    UInputAction* MoveAction;
+    TObjectPtr<UInputAction> MoveAction;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Player|Input")
-    UInputAction* LookAction;
+    TObjectPtr<UInputAction> LookAction;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Player|Input")
-    UInputAction* FireAction;
+    TObjectPtr<UInputAction> FireAction;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Player|Input")
-    UInputAction* ReloadAction;
+    TObjectPtr<UInputAction> ReloadAction;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Player|Input")
-    UInputAction* AimAction;
+    TObjectPtr<UInputAction> AimAction;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Player|Weapon")
     TSubclassOf<AAAWeaponRifle> RifleClass;
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Player|Weapon")
-    AAAWeaponRifle* EquippedRifle;
+    TObjectPtr<AAAWeaponRifle> EquippedRifle;
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Player|Weapon")
     bool bAiming;
 
 private:
+    void AddInputMappingContext();
     void Move(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);
     void FirePressed();
