@@ -40,6 +40,7 @@ Create these Blueprint assets:
 - `Content/AAA/Blueprints/BP_PlayerCharacter.uasset`
 - `Content/AAA/Blueprints/BP_Rifle.uasset`
 - `Content/AAA/Blueprints/BP_TargetDummy.uasset`
+- `Content/AAA/UI/WBP_HUD.uasset`
 
 `BP_PlayerCharacter` should inherit from `AAAPlayerCharacter` and set these exposed defaults:
 
@@ -50,10 +51,22 @@ Create these Blueprint assets:
 - `ReloadAction` = `IA_Reload`
 - `AimAction` = `IA_Aim`
 - `RifleClass` = `BP_Rifle`
+- `HUDWidgetClass` = `WBP_HUD`
 
 `BP_Rifle` should inherit from `AAAWeaponRifle`. The current C++ defaults provide a 30-round magazine and 90 reserve rounds. Add first-person mesh, muzzle, animation, sound, and any visual attachment offsets in the editor when those assets are available.
 
 `BP_TargetDummy` should inherit from `AAATargetDummy`. Add the visible target mesh and collision in the editor. The target collision must block the `Visibility` channel so `AAAWeaponRifle::FireTraceFromView` can hit it with the rifle line trace. Use the planned target defaults: Health `100`, TorsoDamage `100`, and HeadScore `250`.
+
+`WBP_HUD` must be created in the Unreal Editor as a Widget Blueprint child of `UAAAHUDWidget`. Do not fabricate this binary `.uasset` outside the editor.
+
+Recommended HUD setup:
+
+- Add three text widgets anchored bottom-right: ammo, score, and targets.
+- Bind the ammo text to `GetAmmoText`.
+- Bind the score text to `GetScoreText`.
+- Bind the targets text to `GetTargetsText`.
+- Add a small center crosshair using two thin white rectangles.
+- Set `HUDWidgetClass` on `BP_PlayerCharacter` to `WBP_HUD`.
 
 ## Greybox Training Range
 

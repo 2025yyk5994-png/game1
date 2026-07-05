@@ -8,6 +8,7 @@ class AAAWeaponRifle;
 class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
+class UUserWidget;
 struct FInputActionValue;
 
 UCLASS(Blueprintable)
@@ -53,6 +54,12 @@ protected:
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Player|Weapon")
     TObjectPtr<AAAWeaponRifle> EquippedRifle;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Player|HUD")
+    TSubclassOf<UUserWidget> HUDWidgetClass;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Player|HUD")
+    TObjectPtr<UUserWidget> HUDWidget;
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Player|Weapon")
     bool bAiming;

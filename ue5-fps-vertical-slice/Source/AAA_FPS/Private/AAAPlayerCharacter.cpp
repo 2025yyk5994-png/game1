@@ -1,6 +1,7 @@
 #include "AAAPlayerCharacter.h"
 
 #include "AAAWeaponRifle.h"
+#include "Blueprint/UserWidget.h"
 #include "Camera/CameraComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -20,6 +21,7 @@ AAAPlayerCharacter::AAAPlayerCharacter()
     FirstPersonCamera->SetFieldOfView(90.0f);
 
     EquippedRifle = nullptr;
+    HUDWidget = nullptr;
     bAiming = false;
 }
 
@@ -56,10 +58,29 @@ void AAAPlayerCharacter::BeginPlay()
             }
         }
     }
+
+    if (HUDWidgetClass && IsLocallyControlled())
+    {
+        if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+        {
+            HUDWidget = CreateWidget<UUserWidget>(PlayerController, HUDWidgetClass);
+            if (HUDWidget)
+            {
+                HUDWidget->AddToViewport();
+            }
+        }
+    }
 }
 
 void AAAPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    if (HUDWidget)
+    {
+        HUDWidget->RemoveFromParent();
+    }
+
+    HUDWidget = nullptr;
+
     if (IsValid(EquippedRifle))
     {
         EquippedRifle->Destroy();
