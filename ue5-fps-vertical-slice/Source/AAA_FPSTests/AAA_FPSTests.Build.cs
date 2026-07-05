@@ -10,7 +10,8 @@ public class AAA_FPSTests : ModuleRules
         {
             "Core",
             "CoreUObject",
-            "Engine"
+            "Engine",
+            "AAA_FPS"
         });
     }
 }

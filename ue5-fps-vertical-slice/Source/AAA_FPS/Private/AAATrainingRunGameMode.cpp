@@ -1,0 +1,72 @@
+#include "AAATrainingRunGameMode.h"
+
+void AAATrainingRunGameMode::StartRun(int32 InTargetCount)
+{
+    TargetsRemaining = FMath::Max(0, InTargetCount);
+    Score = 0;
+    ShotsFired = 0;
+    HitsLanded = 0;
+    bRunActive = TargetsRemaining > 0;
+}
+
+void AAATrainingRunGameMode::RegisterShotFired()
+{
+    if (!bRunActive)
+    {
+        return;
+    }
+
+    ++ShotsFired;
+}
+
+void AAATrainingRunGameMode::RegisterTargetHit(int32 ScoreValue)
+{
+    if (!bRunActive || TargetsRemaining <= 0)
+    {
+        return;
+    }
+
+    Score = FMath::Max(0, Score + ScoreValue);
+    ++HitsLanded;
+    --TargetsRemaining;
+
+    if (TargetsRemaining == 0)
+    {
+        bRunActive = false;
+    }
+}
+
+int32 AAATrainingRunGameMode::GetTargetsRemaining() const
+{
+    return TargetsRemaining;
+}
+
+int32 AAATrainingRunGameMode::GetScore() const
+{
+    return Score;
+}
+
+int32 AAATrainingRunGameMode::GetShotsFired() const
+{
+    return ShotsFired;
+}
+
+int32 AAATrainingRunGameMode::GetHitsLanded() const
+{
+    return HitsLanded;
+}
+
+float AAATrainingRunGameMode::GetAccuracyPercent() const
+{
+    if (ShotsFired == 0)
+    {
+        return 0.0f;
+    }
+
+    return static_cast<float>(HitsLanded) / static_cast<float>(ShotsFired) * 100.0f;
+}
+
+bool AAATrainingRunGameMode::IsRunActive() const
+{
+    return bRunActive;
+}
