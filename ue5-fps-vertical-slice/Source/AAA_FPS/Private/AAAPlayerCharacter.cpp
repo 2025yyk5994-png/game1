@@ -27,8 +27,6 @@ void AAAPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
 
-    AddInputMappingContext();
-
     if (RifleClass && GetWorld())
     {
         FActorSpawnParameters SpawnParameters;
@@ -56,6 +54,18 @@ void AAAPlayerCharacter::BeginPlay()
             }
         }
     }
+}
+
+void AAAPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    if (IsValid(EquippedRifle))
+    {
+        EquippedRifle->Destroy();
+    }
+
+    EquippedRifle = nullptr;
+
+    Super::EndPlay(EndPlayReason);
 }
 
 void AAAPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

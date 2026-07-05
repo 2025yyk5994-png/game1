@@ -56,6 +56,8 @@ Create these Blueprint assets:
 
 Set the project or map GameMode to `AAATrainingRunGameMode` in the editor. `DefaultEngine.ini` now points the project default at this native GameMode.
 
-After creating `BP_PlayerCharacter`, set `AAATrainingRunGameMode`'s Default Pawn Class to `BP_PlayerCharacter`, or apply the same Default Pawn override on the map. This is required for the playable setup because `BP_PlayerCharacter` supplies the input actions, input mapping context, and rifle class references.
+Create or choose a Blueprint GameMode subclass, for example `Content/AAA/Blueprints/BP_TrainingRunGameMode.uasset`, based on `AAATrainingRunGameMode`. In that Blueprint GameMode, set Default Pawn Class to `BP_PlayerCharacter`, then set the project or map GameMode override to `BP_TrainingRunGameMode`. A map or project override that persists the same Default Pawn setting is also acceptable.
+
+This is required for the playable setup because `BP_PlayerCharacter` supplies the input actions, input mapping context, and rifle class references.
 
 The native `AAAPlayerCharacter` remains a fallback C++ skeleton only. It can possess and bind safely, but it does not have the editor-assigned input assets or rifle Blueprint class needed for the complete playable configuration.
