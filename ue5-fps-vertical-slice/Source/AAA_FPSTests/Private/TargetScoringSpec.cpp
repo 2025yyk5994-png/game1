@@ -28,6 +28,13 @@ bool FTargetScoringSpec::RunTest(const FString& Parameters)
 
     TestEqual(TEXT("StartRun sets target count"), GameMode->GetTargetsRemaining(), 3);
     TestEqual(TEXT("StartRun resets score"), GameMode->GetScore(), 0);
+    TestTrue(TEXT("Positive target count starts an active run"), GameMode->IsRunActive());
+
+    GameMode->RegisterTargetHit(1000);
+
+    TestEqual(TEXT("No-shot hit does not add score"), GameMode->GetScore(), 0);
+    TestEqual(TEXT("No-shot hit does not consume target"), GameMode->GetTargetsRemaining(), 3);
+    TestEqual(TEXT("No-shot hit does not count as landed"), GameMode->GetHitsLanded(), 0);
 
     GameMode->RegisterShotFired();
     GameMode->RegisterTargetHit(100);
@@ -44,6 +51,35 @@ bool FTargetScoringSpec::RunTest(const FString& Parameters)
 
     TestEqual(TEXT("Negative hit score does not reduce accumulated score"), GameMode->GetScore(), 100);
     TestEqual(TEXT("Negative score hit still consumes a remaining target"), GameMode->GetTargetsRemaining(), 1);
+    TestEqual(TEXT("Negative score hit counts as landed hit"), GameMode->GetHitsLanded(), 2);
+
+    GameMode->RegisterShotFired();
+    GameMode->RegisterTargetHit(25);
+
+    TestEqual(TEXT("Final hit consumes final target"), GameMode->GetTargetsRemaining(), 0);
+    TestEqual(TEXT("Final hit adds score"), GameMode->GetScore(), 125);
+    TestFalse(TEXT("Run deactivates after all targets are hit"), GameMode->IsRunActive());
+
+    GameMode->RegisterShotFired();
+    GameMode->RegisterTargetHit(1000);
+
+    TestEqual(TEXT("Inactive run ignores shots"), GameMode->GetShotsFired(), 3);
+    TestEqual(TEXT("Inactive run ignores hits"), GameMode->GetHitsLanded(), 3);
+    TestEqual(TEXT("Inactive run score remains unchanged"), GameMode->GetScore(), 125);
+    TestEqual(TEXT("Inactive run target count remains unchanged"), GameMode->GetTargetsRemaining(), 0);
+
+    GameMode->StartRun(0);
+
+    TestEqual(TEXT("Zero targets clamps remaining to zero"), GameMode->GetTargetsRemaining(), 0);
+    TestFalse(TEXT("Zero targets does not start an active run"), GameMode->IsRunActive());
+    TestEqual(TEXT("Zero target run resets score"), GameMode->GetScore(), 0);
+    TestEqual(TEXT("Zero target run resets shots"), GameMode->GetShotsFired(), 0);
+    TestEqual(TEXT("Zero target run resets hits"), GameMode->GetHitsLanded(), 0);
+
+    GameMode->StartRun(-1);
+
+    TestEqual(TEXT("Negative targets clamp remaining to zero"), GameMode->GetTargetsRemaining(), 0);
+    TestFalse(TEXT("Negative targets do not start an active run"), GameMode->IsRunActive());
 
     World->DestroyWorld(false);
 

@@ -8,7 +8,11 @@ public class AAA_FPSTests : ModuleRules
 
         PublicDependencyModuleNames.AddRange(new[]
         {
-            "Core",
+            "Core"
+        });
+
+        PrivateDependencyModuleNames.AddRange(new[]
+        {
             "CoreUObject",
             "Engine",
             "AAA_FPS"
