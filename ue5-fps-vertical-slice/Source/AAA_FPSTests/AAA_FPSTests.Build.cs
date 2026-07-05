@@ -12,11 +12,5 @@ public class AAA_FPSTests : ModuleRules
             "CoreUObject",
             "Engine"
         });
-
-        PrivateDependencyModuleNames.AddRange(new[]
-        {
-            "UnrealEd",
-            "AutomationController"
-        });
     }
 }

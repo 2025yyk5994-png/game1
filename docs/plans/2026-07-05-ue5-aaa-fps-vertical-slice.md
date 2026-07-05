@@ -17,7 +17,7 @@ Create the UE5 project in:
 - `ue5-fps-vertical-slice/AAA_FPS.uproject` - Unreal project descriptor.
 - `ue5-fps-vertical-slice/Config/DefaultEngine.ini` - maps, rendering defaults, input defaults.
 - `ue5-fps-vertical-slice/Config/DefaultInput.ini` - keyboard and mouse defaults for the first playable.
-- `ue5-fps-vertical-slice/Source/AAA_FPSTarget.cs` - game build target.
+- `ue5-fps-vertical-slice/Source/AAA_FPS.Target.cs` - game build target.
 - `ue5-fps-vertical-slice/Source/AAA_FPSEditor.Target.cs` - editor build target.
 - `ue5-fps-vertical-slice/Source/AAA_FPS/AAA_FPS.Build.cs` - module dependencies.
 - `ue5-fps-vertical-slice/Source/AAA_FPS/AAA_FPS.cpp` - module entry point.
@@ -53,11 +53,14 @@ Create the UE5 project in:
 - Create: `ue5-fps-vertical-slice/AAA_FPS.uproject`
 - Create: `ue5-fps-vertical-slice/Config/DefaultEngine.ini`
 - Create: `ue5-fps-vertical-slice/Config/DefaultInput.ini`
-- Create: `ue5-fps-vertical-slice/Source/AAA_FPSTarget.cs`
+- Create: `ue5-fps-vertical-slice/Source/AAA_FPS.Target.cs`
 - Create: `ue5-fps-vertical-slice/Source/AAA_FPSEditor.Target.cs`
 - Create: `ue5-fps-vertical-slice/Source/AAA_FPS/AAA_FPS.Build.cs`
 - Create: `ue5-fps-vertical-slice/Source/AAA_FPS/AAA_FPS.h`
 - Create: `ue5-fps-vertical-slice/Source/AAA_FPS/AAA_FPS.cpp`
+- Create: `ue5-fps-vertical-slice/Source/AAA_FPSTests/AAA_FPSTests.Build.cs`
+- Create: `ue5-fps-vertical-slice/Source/AAA_FPSTests/AAA_FPSTests.h`
+- Create: `ue5-fps-vertical-slice/Source/AAA_FPSTests/AAA_FPSTests.cpp`
 - Create: `ue5-fps-vertical-slice/Docs/art-direction.md`
 
 - [ ] **Step 1: Create the project descriptor**
@@ -97,11 +100,10 @@ Create `ue5-fps-vertical-slice/AAA_FPS.uproject`:
 
 - [ ] **Step 2: Add module dependencies**
 
-Create `ue5-fps-vertical-slice/Source/AAA_FPSTarget.cs`:
+Create `ue5-fps-vertical-slice/Source/AAA_FPS.Target.cs`:
 
 ```csharp
 using UnrealBuildTool;
-using System.Collections.Generic;
 
 public class AAA_FPSTarget : TargetRules
 {
@@ -119,7 +121,6 @@ Create `ue5-fps-vertical-slice/Source/AAA_FPSEditor.Target.cs`:
 
 ```csharp
 using UnrealBuildTool;
-using System.Collections.Generic;
 
 public class AAA_FPSEditorTarget : TargetRules
 {
@@ -131,6 +132,44 @@ public class AAA_FPSEditorTarget : TargetRules
         ExtraModuleNames.Add("AAA_FPS");
     }
 }
+```
+
+Create `ue5-fps-vertical-slice/Source/AAA_FPSTests/AAA_FPSTests.Build.cs`:
+
+```csharp
+using UnrealBuildTool;
+
+public class AAA_FPSTests : ModuleRules
+{
+    public AAA_FPSTests(ReadOnlyTargetRules Target) : base(Target)
+    {
+        PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+
+        PublicDependencyModuleNames.AddRange(new[]
+        {
+            "Core",
+            "CoreUObject",
+            "Engine"
+        });
+    }
+}
+```
+
+Create `ue5-fps-vertical-slice/Source/AAA_FPSTests/AAA_FPSTests.h`:
+
+```cpp
+#pragma once
+
+#include "CoreMinimal.h"
+```
+
+Create `ue5-fps-vertical-slice/Source/AAA_FPSTests/AAA_FPSTests.cpp`:
+
+```cpp
+#include "AAA_FPSTests.h"
+#include "Modules/ModuleManager.h"
+
+IMPLEMENT_MODULE(FDefaultModuleImpl, AAA_FPSTests);
 ```
 
 Create `ue5-fps-vertical-slice/Source/AAA_FPS/AAA_FPS.Build.cs`:
@@ -189,9 +228,7 @@ Create `ue5-fps-vertical-slice/Config/DefaultEngine.ini`:
 
 ```ini
 [/Script/EngineSettings.GameMapsSettings]
-EditorStartupMap=/Game/AAA/Maps/M_TrainingRange_Greybox.M_TrainingRange_Greybox
-GameDefaultMap=/Game/AAA/Maps/M_TrainingRange_Greybox.M_TrainingRange_Greybox
-GlobalDefaultGameMode=/Script/AAA_FPS.AAATrainingRunGameMode
+GlobalDefaultGameMode=/Script/Engine.GameModeBase
 
 [/Script/Engine.RendererSettings]
 r.DynamicGlobalIlluminationMethod=1
@@ -241,7 +278,7 @@ The visual target is an original realistic tactical FPS training range. Do not u
 Run from the repository root:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Build/BatchFiles/Mac/GenerateProjectFiles.sh -project="/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -game
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Build/BatchFiles/Mac/GenerateProjectFiles.sh -project="/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -game
 ```
 
 Expected: Unreal generates IDE project files for `AAA_FPS`. If the engine is installed in a different location, run:
@@ -255,7 +292,7 @@ Expected: one installed Unreal `GenerateProjectFiles.sh` path is printed; rerun 
 - [ ] **Step 7: Commit**
 
 ```bash
-git add ue5-fps-vertical-slice/AAA_FPS.uproject ue5-fps-vertical-slice/Config ue5-fps-vertical-slice/Source/AAA_FPSTarget.cs ue5-fps-vertical-slice/Source/AAA_FPSEditor.Target.cs ue5-fps-vertical-slice/Source/AAA_FPS ue5-fps-vertical-slice/Docs/art-direction.md
+git add ue5-fps-vertical-slice/AAA_FPS.uproject ue5-fps-vertical-slice/Config ue5-fps-vertical-slice/Source/AAA_FPS.Target.cs ue5-fps-vertical-slice/Source/AAA_FPSEditor.Target.cs ue5-fps-vertical-slice/Source/AAA_FPS ue5-fps-vertical-slice/Source/AAA_FPSTests ue5-fps-vertical-slice/Docs/art-direction.md
 git commit -m "chore: scaffold ue5 fps project"
 ```
 
@@ -264,12 +301,12 @@ git commit -m "chore: scaffold ue5 fps project"
 **Files:**
 - Create: `ue5-fps-vertical-slice/Source/AAA_FPS/Public/AAATrainingRunGameMode.h`
 - Create: `ue5-fps-vertical-slice/Source/AAA_FPS/Private/AAATrainingRunGameMode.cpp`
-- Create: `ue5-fps-vertical-slice/Source/AAA_FPSTests/AAA_FPSTests.Build.cs`
+- Modify: `ue5-fps-vertical-slice/Source/AAA_FPSTests/AAA_FPSTests.Build.cs`
 - Create: `ue5-fps-vertical-slice/Source/AAA_FPSTests/Private/TargetScoringSpec.cpp`
 
 - [ ] **Step 1: Write failing scoring tests**
 
-Create `ue5-fps-vertical-slice/Source/AAA_FPSTests/AAA_FPSTests.Build.cs`:
+Modify `ue5-fps-vertical-slice/Source/AAA_FPSTests/AAA_FPSTests.Build.cs`:
 
 ```csharp
 using UnrealBuildTool;
@@ -337,7 +374,7 @@ bool FAAATrainingRunScoringTest::RunTest(const FString& Parameters)
 Run:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.TrainingRun.Scoring; Quit" -unattended -nop4
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.TrainingRun.Scoring; Quit" -unattended -nop4
 ```
 
 Expected: compile fails because `AAATrainingRunGameMode` does not exist.
@@ -482,7 +519,7 @@ bool AAATrainingRunGameMode::IsRunActive() const
 Run:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.TrainingRun.Scoring; Quit" -unattended -nop4
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.TrainingRun.Scoring; Quit" -unattended -nop4
 ```
 
 Expected: `AAA_FPS.TrainingRun.Scoring` passes.
@@ -550,7 +587,7 @@ bool FAAAWeaponAmmoTest::RunTest(const FString& Parameters)
 Run:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.Weapon.AmmoAndReload; Quit" -unattended -nop4
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.Weapon.AmmoAndReload; Quit" -unattended -nop4
 ```
 
 Expected: compile fails because `AAAWeaponRifle` does not exist.
@@ -667,7 +704,7 @@ int32 AAAWeaponRifle::GetMagazineSize() const
 Run:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.Weapon.AmmoAndReload; Quit" -unattended -nop4
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.Weapon.AmmoAndReload; Quit" -unattended -nop4
 ```
 
 Expected: `AAA_FPS.Weapon.AmmoAndReload` passes.
@@ -735,7 +772,7 @@ bool FAAATrainingRunScoringTest::RunTest(const FString& Parameters)
 Run:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.TrainingRun.Scoring; Quit" -unattended -nop4
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.TrainingRun.Scoring; Quit" -unattended -nop4
 ```
 
 Expected: compile fails because `AAATargetDummy` and `EAAATargetHitZone` do not exist.
@@ -865,7 +902,7 @@ int32 AAATargetDummy::GetLastScoreValue() const
 Run:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.TrainingRun.Scoring; Quit" -unattended -nop4
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS.TrainingRun.Scoring; Quit" -unattended -nop4
 ```
 
 Expected: `AAA_FPS.TrainingRun.Scoring` passes.
@@ -1113,7 +1150,7 @@ In Unreal Editor:
 Run:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -run=CompileAllBlueprints -unattended -nop4
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -run=CompileAllBlueprints -unattended -nop4
 ```
 
 Expected: C++ compiles and Blueprint compile reports no errors.
@@ -1622,7 +1659,7 @@ GlobalDefaultGameMode=/Script/AAA_FPS.AAATrainingRunGameMode
 Run:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS; Quit" -unattended -nop4
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -ExecCmds="Automation RunTests AAA_FPS; Quit" -unattended -nop4
 ```
 
 Expected: all `AAA_FPS` automation tests pass.
@@ -1632,7 +1669,7 @@ Expected: all `AAA_FPS` automation tests pass.
 Run:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -run=CompileAllBlueprints -unattended -nop4
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -run=CompileAllBlueprints -unattended -nop4
 ```
 
 Expected: Blueprint compile finishes with no errors.
@@ -1642,7 +1679,7 @@ Expected: Blueprint compile finishes with no errors.
 Run:
 
 ```bash
-/Users/Shared/Epic\ Games/UE_5.4/Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project="/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/AAA_FPS.uproject" -noP4 -platform=Mac -clientconfig=Development -build -cook -stage -pak -archive -archivedirectory="/Users/mac/Documents/New project 2/ue5-fps-vertical-slice/Builds/Mac"
+/Users/Shared/Epic\ Games/UE_5.4/Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project="/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/AAA_FPS.uproject" -noP4 -platform=Mac -clientconfig=Development -build -cook -stage -pak -archive -archivedirectory="/Users/mac/Documents/ue5-aaa-fps/ue5-fps-vertical-slice/Builds/Mac"
 ```
 
 Expected: packaged development build appears in `ue5-fps-vertical-slice/Builds/Mac`.
