@@ -1,0 +1,41 @@
+# macOS
+.DS_Store
+._*
+
+# IDE/editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Unreal generated folders
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+
+# Unreal user/local files
+*.suo
+*.opensdf
+*.sdf
+*.tmp
+*.log
+*.VC.db
+*.VC.opendb
+*.xcodeproj
+*.xcworkspace
+
+# Unreal build artifacts
+*.target
+*.modules
+*.version
+
+# Large packaged outputs
+Releases/
+Packaged/
+Builds/
+
+# Keep source assets intentional.
+# Do not ignore Content/ by default; real UE assets belong in version control once chosen.
