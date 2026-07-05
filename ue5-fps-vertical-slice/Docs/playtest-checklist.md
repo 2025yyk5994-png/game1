@@ -2,6 +2,8 @@
 
 Use this checklist in Unreal Editor after the native code compiles and the required Blueprint/editor assets are created.
 
+Before pressing Play, confirm the map uses `AAATrainingRunGameMode` or `BP_TrainingRunGameMode`. The training run auto-starts from the number of placed `BP_TargetDummy` actors in the current map.
+
 ## Controls
 
 - [ ] WASD moves smoothly.
@@ -39,6 +41,7 @@ Use this checklist in Unreal Editor after the native code compiles and the requi
 Open `M_TrainingRange_Greybox`, press Play, and verify:
 
 - [ ] HUD appears.
+- [ ] Initial target count matches the number of placed `BP_TargetDummy` actors.
 - [ ] Ammo decreases on fire.
 - [ ] Ammo updates on reload.
 - [ ] Score changes after a target is disabled.

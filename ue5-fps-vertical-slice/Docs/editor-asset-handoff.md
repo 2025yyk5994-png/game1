@@ -91,6 +91,8 @@ Set the project or map GameMode to `AAATrainingRunGameMode` in the editor. `Defa
 
 Create or choose a Blueprint GameMode subclass, for example `Content/AAA/Blueprints/BP_TrainingRunGameMode.uasset`, based on `AAATrainingRunGameMode`. In that Blueprint GameMode, set Default Pawn Class to `BP_PlayerCharacter`, then set the project or map GameMode override to `BP_TrainingRunGameMode`. A map or project override that persists the same Default Pawn setting is also acceptable.
 
+At runtime, `AAATrainingRunGameMode::BeginPlay` automatically counts every placed `BP_TargetDummy` / `AAATargetDummy` in the current world and starts the training run with that target count. If the map is not using `AAATrainingRunGameMode` or `BP_TrainingRunGameMode`, score and target count HUD updates will not run. If no targets are present, the run starts with zero targets and remains inactive.
+
 This is required for the playable setup because `BP_PlayerCharacter` supplies the input actions, input mapping context, and rifle class references.
 
 The native `AAAPlayerCharacter` remains a fallback C++ skeleton only. It can possess and bind safely, but it does not have the editor-assigned input assets or rifle Blueprint class needed for the complete playable configuration.

@@ -31,6 +31,9 @@ public:
     float GetAccuracyPercent() const;
     bool IsRunActive() const;
 
+protected:
+    virtual void BeginPlay() override;
+
 private:
     int32 TargetsRemaining = 0;
     int32 Score = 0;

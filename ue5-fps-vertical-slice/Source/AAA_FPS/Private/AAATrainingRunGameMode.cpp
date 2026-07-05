@@ -2,10 +2,27 @@
 
 #include "AAAPlayerCharacter.h"
 #include "AAATargetDummy.h"
+#include "EngineUtils.h"
 
 AAATrainingRunGameMode::AAATrainingRunGameMode()
 {
     DefaultPawnClass = AAAPlayerCharacter::StaticClass();
+}
+
+void AAATrainingRunGameMode::BeginPlay()
+{
+    Super::BeginPlay();
+
+    int32 TargetCount = 0;
+    if (UWorld* World = GetWorld())
+    {
+        for (TActorIterator<AAATargetDummy> TargetIterator(World); TargetIterator; ++TargetIterator)
+        {
+            ++TargetCount;
+        }
+    }
+
+    StartRun(TargetCount);
 }
 
 void AAATrainingRunGameMode::StartRun(int32 InTargetCount)
