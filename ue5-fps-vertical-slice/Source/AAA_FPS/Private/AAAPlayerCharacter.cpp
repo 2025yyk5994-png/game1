@@ -41,6 +41,8 @@ void AAAPlayerCharacter::BeginPlay()
 
         if (EquippedRifle && FirstPersonCamera)
         {
+            EquippedRifle->SetOwner(this);
+
             const bool bAttached = EquippedRifle->AttachToComponent(
                 FirstPersonCamera,
                 FAttachmentTransformRules::SnapToTargetNotIncludingScale);
@@ -174,9 +176,12 @@ void AAAPlayerCharacter::Look(const FInputActionValue& Value)
 
 void AAAPlayerCharacter::FirePressed()
 {
-    if (EquippedRifle)
+    if (EquippedRifle && FirstPersonCamera)
     {
-        EquippedRifle->TryConsumeRound();
+        EquippedRifle->FireTraceFromView(
+            FirstPersonCamera->GetComponentLocation(),
+            FirstPersonCamera->GetComponentRotation(),
+            10000.0f);
     }
 }
 

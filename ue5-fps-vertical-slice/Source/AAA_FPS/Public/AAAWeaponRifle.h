@@ -20,6 +20,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Weapon|Ammo")
     bool TryConsumeRound();
 
+    UFUNCTION(BlueprintCallable, Category = "Weapon|Fire")
+    bool FireTraceFromView(const FVector& ViewLocation, const FRotator& ViewRotation, float TraceDistance);
+
     UFUNCTION(BlueprintCallable, Category = "Weapon|Ammo")
     bool ReloadInstant();
 
@@ -33,6 +36,9 @@ public:
     int32 GetMagazineSize() const;
 
 protected:
+    UFUNCTION(BlueprintImplementableEvent, Category = "Weapon|Fire")
+    void OnRoundFired(const FVector& TraceStart, const FVector& TraceEnd, bool bHit);
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
     TObjectPtr<USceneComponent> RootScene;
 

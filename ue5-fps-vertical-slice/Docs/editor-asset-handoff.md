@@ -39,6 +39,7 @@ Create these Blueprint assets:
 
 - `Content/AAA/Blueprints/BP_PlayerCharacter.uasset`
 - `Content/AAA/Blueprints/BP_Rifle.uasset`
+- `Content/AAA/Blueprints/BP_TargetDummy.uasset`
 
 `BP_PlayerCharacter` should inherit from `AAAPlayerCharacter` and set these exposed defaults:
 
@@ -51,6 +52,25 @@ Create these Blueprint assets:
 - `RifleClass` = `BP_Rifle`
 
 `BP_Rifle` should inherit from `AAAWeaponRifle`. The current C++ defaults provide a 30-round magazine and 90 reserve rounds. Add first-person mesh, muzzle, animation, sound, and any visual attachment offsets in the editor when those assets are available.
+
+`BP_TargetDummy` should inherit from `AAATargetDummy`. Add the visible target mesh and collision in the editor. The target collision must block the `Visibility` channel so `AAAWeaponRifle::FireTraceFromView` can hit it with the rifle line trace. Use the planned target defaults: Health `100`, TorsoDamage `100`, and HeadScore `250`.
+
+## Greybox Training Range
+
+Create this map asset in the Unreal Editor:
+
+- `Content/AAA/Maps/M_TrainingRange_Greybox.umap`
+
+Do not fabricate this binary `.umap` outside the editor. The greybox should follow the Task 6 plan:
+
+- Floor: 24m wide, 34m long, concrete placeholder material.
+- Walls: 4m high perimeter, with no gaps beyond the intended entrance zone.
+- Player start: 4m from the near wall, centered and facing downrange.
+- Target lanes: three clear lanes at 12m, 18m, and 24m.
+- Cover: two crate blocks on the left, two metal dividers on the right, and one central low barrier.
+- Lighting: one skylight, six rectangular overhead lights, and one warm side light.
+
+Place three `BP_TargetDummy` instances in the greybox map, one per lane. For each placed target, ensure the collision profile blocks `Visibility`. This is required because the native rifle hit loop traces on `ECC_Visibility` and only calls `AAATrainingRunGameMode::RegisterTargetHitOnTarget` when that trace resolves to an `AAATargetDummy`.
 
 ## GameMode Setup
 
