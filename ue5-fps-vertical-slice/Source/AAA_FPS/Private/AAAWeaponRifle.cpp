@@ -1,8 +1,13 @@
 #include "AAAWeaponRifle.h"
 
+#include "Components/SceneComponent.h"
+
 AAAWeaponRifle::AAAWeaponRifle()
 {
     PrimaryActorTick.bCanEverTick = false;
+
+    RootScene = CreateDefaultSubobject<USceneComponent>(TEXT("RootScene"));
+    SetRootComponent(RootScene);
 }
 
 void AAAWeaponRifle::ConfigureAmmo(int32 InMagazineSize, int32 InReserveAmmo)

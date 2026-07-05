@@ -4,6 +4,8 @@
 #include "GameFramework/Actor.h"
 #include "AAAWeaponRifle.generated.h"
 
+class USceneComponent;
+
 UCLASS(Blueprintable)
 class AAA_FPS_API AAAWeaponRifle : public AActor
 {
@@ -29,6 +31,10 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Weapon|Ammo")
     int32 GetMagazineSize() const;
+
+protected:
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
+    TObjectPtr<USceneComponent> RootScene;
 
 private:
     UPROPERTY(VisibleAnywhere, Category = "Weapon|Ammo")

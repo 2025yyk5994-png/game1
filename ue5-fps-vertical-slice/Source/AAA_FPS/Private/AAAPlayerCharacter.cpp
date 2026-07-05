@@ -43,9 +43,17 @@ void AAAPlayerCharacter::BeginPlay()
 
         if (EquippedRifle && FirstPersonCamera)
         {
-            EquippedRifle->AttachToComponent(
+            const bool bAttached = EquippedRifle->AttachToComponent(
                 FirstPersonCamera,
                 FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+            if (!bAttached)
+            {
+                UE_LOG(
+                    LogTemp,
+                    Warning,
+                    TEXT("AAAPlayerCharacter failed to attach equipped rifle %s to FirstPersonCamera."),
+                    *GetNameSafe(EquippedRifle.Get()));
+            }
         }
     }
 }
@@ -59,6 +67,11 @@ void AAAPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent);
     if (!EnhancedInputComponent)
     {
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("AAAPlayerCharacter expected UEnhancedInputComponent but received %s."),
+            *GetNameSafe(PlayerInputComponent));
         return;
     }
 
