@@ -26,7 +26,7 @@ void AAATrainingRunGameMode::RegisterTargetHit(int32 ScoreValue)
         return;
     }
 
-    Score = FMath::Max(0, Score + ScoreValue);
+    Score += FMath::Max(0, ScoreValue);
     ++HitsLanded;
     --TargetsRemaining;
 

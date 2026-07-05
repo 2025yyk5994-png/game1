@@ -40,6 +40,11 @@ bool FTargetScoringSpec::RunTest(const FString& Parameters)
 
     TestEqual(TEXT("Second shot without hit is 50 percent accuracy"), GameMode->GetAccuracyPercent(), 50.0f);
 
+    GameMode->RegisterTargetHit(-50);
+
+    TestEqual(TEXT("Negative hit score does not reduce accumulated score"), GameMode->GetScore(), 100);
+    TestEqual(TEXT("Negative score hit still consumes a remaining target"), GameMode->GetTargetsRemaining(), 1);
+
     World->DestroyWorld(false);
 
     return true;
