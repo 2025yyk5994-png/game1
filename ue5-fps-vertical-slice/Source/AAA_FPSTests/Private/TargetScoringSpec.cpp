@@ -101,7 +101,7 @@ bool FTargetScoringSpec::RunTest(const FString& Parameters)
     TestFalse(
         TEXT("Disabled target ignores additional hits"),
         HeadshotTarget->ApplyTrainingHit(EAAATargetHitZone::Head));
-    TestEqual(TEXT("Disabled target preserves last score"), HeadshotTarget->GetLastScoreValue(), 250);
+    TestEqual(TEXT("Disabled target clears rejected hit score"), HeadshotTarget->GetLastScoreValue(), 0);
 
     AAATargetDummy* TorsoTarget = World->SpawnActor<AAATargetDummy>();
     TestNotNull(TEXT("Torso target dummy should spawn"), TorsoTarget);
@@ -124,6 +124,42 @@ bool FTargetScoringSpec::RunTest(const FString& Parameters)
         TorsoTarget->ApplyTrainingHit(EAAATargetHitZone::Torso));
     TestTrue(TEXT("Lethal torso hit disables target"), TorsoTarget->IsDisabled());
     TestEqual(TEXT("Lethal torso hit awards torso score"), TorsoTarget->GetLastScoreValue(), 100);
+
+    GameMode->StartRun(2);
+
+    AAATargetDummy* Dummy = World->SpawnActor<AAATargetDummy>();
+    TestNotNull(TEXT("Linked scoring target dummy should spawn"), Dummy);
+    if (!Dummy)
+    {
+        World->DestroyWorld(false);
+        return false;
+    }
+
+    Dummy->ConfigureTarget(100.0f, 100.0f, 250);
+
+    GameMode->RegisterShotFired();
+    TestTrue(
+        TEXT("Linked head hit should produce a target score"),
+        Dummy->ApplyTrainingHit(EAAATargetHitZone::Head));
+    GameMode->RegisterTargetHit(Dummy->GetLastScoreValue());
+
+    const int32 ScoreAfterDisabled = GameMode->GetScore();
+    const int32 RemainingAfterDisabled = GameMode->GetTargetsRemaining();
+
+    TestEqual(TEXT("Linked head hit adds dummy score"), ScoreAfterDisabled, 250);
+    TestEqual(TEXT("Linked head hit consumes one target"), RemainingAfterDisabled, 1);
+
+    GameMode->RegisterShotFired();
+    TestFalse(
+        TEXT("Linked disabled target rejects duplicate hit"),
+        Dummy->ApplyTrainingHit(EAAATargetHitZone::Head));
+
+    TestEqual(TEXT("Rejected duplicate hit clears dummy score"), Dummy->GetLastScoreValue(), 0);
+    TestEqual(TEXT("Rejected duplicate hit does not change run score"), GameMode->GetScore(), ScoreAfterDisabled);
+    TestEqual(
+        TEXT("Rejected duplicate hit does not consume another target"),
+        GameMode->GetTargetsRemaining(),
+        RemainingAfterDisabled);
 
     World->DestroyWorld(false);
 

@@ -21,6 +21,7 @@ bool AAATargetDummy::ApplyTrainingHit(EAAATargetHitZone HitZone)
 {
     if (bDisabled)
     {
+        LastScoreValue = 0;
         return false;
     }
 
