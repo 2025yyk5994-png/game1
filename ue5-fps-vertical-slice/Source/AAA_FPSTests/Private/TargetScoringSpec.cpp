@@ -1,3 +1,4 @@
+#include "AAATargetDummy.h"
 #include "AAATrainingRunGameMode.h"
 #include "Engine/World.h"
 #include "Misc/AutomationTest.h"
@@ -80,6 +81,49 @@ bool FTargetScoringSpec::RunTest(const FString& Parameters)
 
     TestEqual(TEXT("Negative targets clamp remaining to zero"), GameMode->GetTargetsRemaining(), 0);
     TestFalse(TEXT("Negative targets do not start an active run"), GameMode->IsRunActive());
+
+    AAATargetDummy* HeadshotTarget = World->SpawnActor<AAATargetDummy>();
+    TestNotNull(TEXT("Headshot target dummy should spawn"), HeadshotTarget);
+    if (!HeadshotTarget)
+    {
+        World->DestroyWorld(false);
+        return false;
+    }
+
+    HeadshotTarget->ConfigureTarget(100.0f, 100.0f, 250);
+
+    TestTrue(
+        TEXT("Head hit should disable target and award score"),
+        HeadshotTarget->ApplyTrainingHit(EAAATargetHitZone::Head));
+    TestTrue(TEXT("Head hit disables target"), HeadshotTarget->IsDisabled());
+    TestEqual(TEXT("Head hit awards configured score"), HeadshotTarget->GetLastScoreValue(), 250);
+
+    TestFalse(
+        TEXT("Disabled target ignores additional hits"),
+        HeadshotTarget->ApplyTrainingHit(EAAATargetHitZone::Head));
+    TestEqual(TEXT("Disabled target preserves last score"), HeadshotTarget->GetLastScoreValue(), 250);
+
+    AAATargetDummy* TorsoTarget = World->SpawnActor<AAATargetDummy>();
+    TestNotNull(TEXT("Torso target dummy should spawn"), TorsoTarget);
+    if (!TorsoTarget)
+    {
+        World->DestroyWorld(false);
+        return false;
+    }
+
+    TorsoTarget->ConfigureTarget(100.0f, 60.0f, 250);
+
+    TestFalse(
+        TEXT("Non-lethal torso hit should not award score"),
+        TorsoTarget->ApplyTrainingHit(EAAATargetHitZone::Torso));
+    TestFalse(TEXT("Non-lethal torso hit leaves target enabled"), TorsoTarget->IsDisabled());
+    TestEqual(TEXT("Non-lethal torso hit clears score"), TorsoTarget->GetLastScoreValue(), 0);
+
+    TestTrue(
+        TEXT("Lethal torso hit should award score"),
+        TorsoTarget->ApplyTrainingHit(EAAATargetHitZone::Torso));
+    TestTrue(TEXT("Lethal torso hit disables target"), TorsoTarget->IsDisabled());
+    TestEqual(TEXT("Lethal torso hit awards torso score"), TorsoTarget->GetLastScoreValue(), 100);
 
     World->DestroyWorld(false);
 
