@@ -8,6 +8,7 @@ void AAATrainingRunGameMode::StartRun(int32 InTargetCount)
     Score = 0;
     ShotsFired = 0;
     HitsLanded = 0;
+    ProcessedTargetHits = 0;
     bRunActive = TargetsRemaining > 0;
 }
 
@@ -28,11 +29,12 @@ void AAATrainingRunGameMode::RegisterTargetHit(int32 ScoreValue)
         return;
     }
 
-    if (HitsLanded >= ShotsFired)
+    if (ProcessedTargetHits >= ShotsFired)
     {
         return;
     }
 
+    ++ProcessedTargetHits;
     Score += FMath::Max(0, ScoreValue);
     ++HitsLanded;
     --TargetsRemaining;
@@ -45,17 +47,32 @@ void AAATrainingRunGameMode::RegisterTargetHit(int32 ScoreValue)
 
 bool AAATrainingRunGameMode::RegisterTargetHitOnTarget(AAATargetDummy* Target, EAAATargetHitZone HitZone)
 {
-    if (!bRunActive || TargetsRemaining <= 0 || HitsLanded >= ShotsFired || !Target)
+    if (!bRunActive || TargetsRemaining <= 0 || !Target)
     {
         return false;
     }
+
+    if (ProcessedTargetHits >= ShotsFired)
+    {
+        return false;
+    }
+
+    ++ProcessedTargetHits;
 
     if (!Target->ApplyTrainingHit(HitZone))
     {
         return false;
     }
 
-    RegisterTargetHit(Target->GetLastScoreValue());
+    Score += FMath::Max(0, Target->GetLastScoreValue());
+    ++HitsLanded;
+    --TargetsRemaining;
+
+    if (TargetsRemaining == 0)
+    {
+        bRunActive = false;
+    }
+
     return true;
 }
 

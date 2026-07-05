@@ -160,6 +160,43 @@ bool FTargetScoringSpec::RunTest(const FString& Parameters)
         GameMode->GetTargetsRemaining(),
         RemainingAfterDisabled);
 
+    GameMode->StartRun(2);
+
+    AAATargetDummy* TargetAwareTorsoTarget = World->SpawnActor<AAATargetDummy>();
+    TestNotNull(TEXT("Target-aware torso dummy should spawn"), TargetAwareTorsoTarget);
+    if (!TargetAwareTorsoTarget)
+    {
+        World->DestroyWorld(false);
+        return false;
+    }
+
+    TargetAwareTorsoTarget->ConfigureTarget(100, 60, 250);
+
+    GameMode->RegisterShotFired();
+    TestFalse(
+        TEXT("Target-aware non-lethal torso hit should not score"),
+        GameMode->RegisterTargetHitOnTarget(TargetAwareTorsoTarget, EAAATargetHitZone::Torso));
+    TestEqual(TEXT("Non-lethal target-aware torso hit leaves score unchanged"), GameMode->GetScore(), 0);
+    TestEqual(TEXT("Non-lethal target-aware torso hit leaves target count unchanged"), GameMode->GetTargetsRemaining(), 2);
+    TestEqual(TEXT("Non-lethal target-aware torso hit clears dummy score"), TargetAwareTorsoTarget->GetLastScoreValue(), 0);
+    TestFalse(TEXT("Non-lethal target-aware torso hit leaves dummy enabled"), TargetAwareTorsoTarget->IsDisabled());
+
+    TestFalse(
+        TEXT("Target-aware torso hit without a new shot is rejected"),
+        GameMode->RegisterTargetHitOnTarget(TargetAwareTorsoTarget, EAAATargetHitZone::Torso));
+    TestEqual(TEXT("Rejected no-shot torso hit leaves score unchanged"), GameMode->GetScore(), 0);
+    TestEqual(TEXT("Rejected no-shot torso hit leaves target count unchanged"), GameMode->GetTargetsRemaining(), 2);
+    TestEqual(TEXT("Rejected no-shot torso hit leaves dummy score cleared"), TargetAwareTorsoTarget->GetLastScoreValue(), 0);
+    TestFalse(TEXT("Rejected no-shot torso hit leaves dummy enabled"), TargetAwareTorsoTarget->IsDisabled());
+
+    GameMode->RegisterShotFired();
+    TestTrue(
+        TEXT("Target-aware torso hit with a new shot can score"),
+        GameMode->RegisterTargetHitOnTarget(TargetAwareTorsoTarget, EAAATargetHitZone::Torso));
+    TestEqual(TEXT("Lethal target-aware torso hit awards torso score"), GameMode->GetScore(), 100);
+    TestEqual(TEXT("Lethal target-aware torso hit consumes one target"), GameMode->GetTargetsRemaining(), 1);
+    TestEqual(TEXT("Lethal target-aware torso hit stores torso score"), TargetAwareTorsoTarget->GetLastScoreValue(), 100);
+
     World->DestroyWorld(false);
 
     return true;

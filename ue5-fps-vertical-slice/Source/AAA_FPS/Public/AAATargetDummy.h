@@ -17,6 +17,9 @@ public:
     void ConfigureTarget(float InHealth, float InTorsoDamage, int32 InHeadScore);
 
     UFUNCTION(BlueprintCallable, Category = "Target|Scoring")
+    void ResetTarget();
+
+    UFUNCTION(BlueprintCallable, Category = "Target|Scoring")
     bool ApplyTrainingHit(EAAATargetHitZone HitZone);
 
     UFUNCTION(BlueprintPure, Category = "Target|Scoring")
@@ -26,14 +29,13 @@ public:
     int32 GetLastScoreValue() const;
 
 protected:
+    virtual void BeginPlay() override;
+
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Target|Scoring")
     float MaxHealth = 100.0f;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Target|Scoring")
     float TorsoDamage = 100.0f;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Target|Scoring")
-    float HeadDamage = 100.0f;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Target|Scoring")
     int32 TorsoScore = 100;

@@ -34,5 +34,6 @@ private:
     int32 Score = 0;
     int32 ShotsFired = 0;
     int32 HitsLanded = 0;
+    int32 ProcessedTargetHits = 0;
     bool bRunActive = false;
 };
