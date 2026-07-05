@@ -139,9 +139,8 @@ bool FTargetScoringSpec::RunTest(const FString& Parameters)
 
     GameMode->RegisterShotFired();
     TestTrue(
-        TEXT("Linked head hit should produce a target score"),
-        Dummy->ApplyTrainingHit(EAAATargetHitZone::Head));
-    GameMode->RegisterTargetHit(Dummy->GetLastScoreValue());
+        TEXT("Target-aware head hit should score"),
+        GameMode->RegisterTargetHitOnTarget(Dummy, EAAATargetHitZone::Head));
 
     const int32 ScoreAfterDisabled = GameMode->GetScore();
     const int32 RemainingAfterDisabled = GameMode->GetTargetsRemaining();
@@ -151,8 +150,8 @@ bool FTargetScoringSpec::RunTest(const FString& Parameters)
 
     GameMode->RegisterShotFired();
     TestFalse(
-        TEXT("Linked disabled target rejects duplicate hit"),
-        Dummy->ApplyTrainingHit(EAAATargetHitZone::Head));
+        TEXT("Target-aware disabled target rejects duplicate hit"),
+        GameMode->RegisterTargetHitOnTarget(Dummy, EAAATargetHitZone::Head));
 
     TestEqual(TEXT("Rejected duplicate hit clears dummy score"), Dummy->GetLastScoreValue(), 0);
     TestEqual(TEXT("Rejected duplicate hit does not change run score"), GameMode->GetScore(), ScoreAfterDisabled);

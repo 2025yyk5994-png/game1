@@ -41,6 +41,22 @@ void AAATrainingRunGameMode::RegisterTargetHit(int32 ScoreValue)
     }
 }
 
+bool AAATrainingRunGameMode::RegisterTargetHitOnTarget(AAATargetDummy* Target, EAAATargetHitZone HitZone)
+{
+    if (!bRunActive || TargetsRemaining <= 0 || HitsLanded >= ShotsFired || !Target)
+    {
+        return false;
+    }
+
+    if (!Target->ApplyTrainingHit(HitZone))
+    {
+        return false;
+    }
+
+    RegisterTargetHit(Target->GetLastScoreValue());
+    return true;
+}
+
 int32 AAATrainingRunGameMode::GetTargetsRemaining() const
 {
     return TargetsRemaining;

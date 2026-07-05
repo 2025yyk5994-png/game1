@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "AAATargetDummy.h"
 #include "AAATrainingRunGameMode.generated.h"
 
 UCLASS()
@@ -12,7 +13,12 @@ class AAA_FPS_API AAATrainingRunGameMode : public AGameModeBase
 public:
     void StartRun(int32 InTargetCount);
     void RegisterShotFired();
+
+    // Registers a score contribution that has already been validated by target hit logic.
     void RegisterTargetHit(int32 ScoreValue);
+
+    UFUNCTION(BlueprintCallable, Category = "TrainingRun|Scoring")
+    bool RegisterTargetHitOnTarget(AAATargetDummy* Target, EAAATargetHitZone HitZone);
 
     int32 GetTargetsRemaining() const;
     int32 GetScore() const;
