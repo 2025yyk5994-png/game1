@@ -1,5 +1,7 @@
 #include "AAATrainingRunGameMode.h"
 
+#include "AAATargetDummy.h"
+
 void AAATrainingRunGameMode::StartRun(int32 InTargetCount)
 {
     TargetsRemaining = FMath::Max(0, InTargetCount);

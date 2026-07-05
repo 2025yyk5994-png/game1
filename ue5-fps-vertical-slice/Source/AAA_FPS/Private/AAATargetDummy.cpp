@@ -11,7 +11,6 @@ void AAATargetDummy::ConfigureTarget(float InHealth, float InTorsoDamage, int32 
     CurrentHealth = MaxHealth;
     TorsoDamage = FMath::Max(1.0f, InTorsoDamage);
     HeadDamage = MaxHealth;
-    TorsoScore = 100;
     HeadScore = FMath::Max(1, InHeadScore);
     LastScoreValue = 0;
     bDisabled = false;

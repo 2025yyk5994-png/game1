@@ -2,8 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
-#include "AAATargetDummy.h"
+#include "AAATargetTypes.h"
 #include "AAATrainingRunGameMode.generated.h"
+
+class AAATargetDummy;
 
 UCLASS()
 class AAA_FPS_API AAATrainingRunGameMode : public AGameModeBase
